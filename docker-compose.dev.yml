@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  socenv:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount your source code live into the container
+      # Every file save = instant reload, no rebuild needed
+      - ./src:/app/src
+      - ./baseline_inference.py:/app/baseline_inference.py
+      - ./openenv.yaml:/app/openenv.yaml
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+    # Keep container running even if server crashes
+    restart: unless-stopped

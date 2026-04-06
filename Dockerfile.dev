@@ -1,0 +1,27 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System deps
+RUN apt-get update && apt-get install -y \
+    curl \
+    vim \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install dev dependencies
+COPY requirements.txt .
+COPY requirements.dev.txt .
+RUN pip install --no-cache-dir -r requirements.dev.txt
+
+# Don't copy source — it's mounted as a volume
+# So every file change reflects instantly
+
+EXPOSE 8000
+
+# Run with --reload so server restarts on every file save
+CMD ["uvicorn", "src.socenv.app:app", \
+     "--host", "0.0.0.0", \
+     "--port", "8000", \
+     "--reload", \
+     "--reload-dir", "src"]
